@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /c/Users/hamoo/Desktop/ClaudeCode/ShababElKoora log --oneline)",
+      "Bash(npm create:*)",
+      "Bash(printf \"2\\\\n\")",
+      "Bash(npx create-vite@latest . --template react-ts)",
+      "Bash(printf \"\\\\x1b[B\\\\n\")",
+      "Bash(npx create-vite@latest --help)",
+      "Bash(npx:*)",
+      "Bash(npm install:*)",
+      "Bash(./node_modules/.bin/tailwindcss init:*)",
+      "Bash(npm run:*)",
+      "Bash(git:*)",
+      "Bash(node -e \"const pkg=require\\(''./package.json''\\); console.log\\(''react:'', pkg.dependencies.react\\); console.log\\(''react-dom:'', pkg.dependencies[''react-dom'']\\)\")"
+    ]
+  }
+}
