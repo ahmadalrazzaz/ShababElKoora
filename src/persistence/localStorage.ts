@@ -1,0 +1,40 @@
+import type { PersistenceAdapter } from './adapter'
+import type { Session, HistoryEntry } from '../types'
+
+const KEYS = {
+  HISTORY: 'sek_history',
+  SESSION: 'sek_session',
+  THEME: 'sek_theme',
+} as const
+
+function safeGet<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function safeSave(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Storage full or unavailable — fail silently
+  }
+}
+
+export const localStorageAdapter: PersistenceAdapter = {
+  loadHistory: () => safeGet<HistoryEntry[]>(KEYS.HISTORY) ?? [],
+  saveHistory: (entries) => safeSave(KEYS.HISTORY, entries),
+  loadActiveSession: () => safeGet<Session>(KEYS.SESSION),
+  saveActiveSession: (session) => {
+    if (session === null) {
+      localStorage.removeItem(KEYS.SESSION)
+    } else {
+      safeSave(KEYS.SESSION, session)
+    }
+  },
+  loadTheme: () => safeGet<'dark' | 'light'>(KEYS.THEME) ?? 'dark',
+  saveTheme: (theme) => safeSave(KEYS.THEME, theme),
+}
