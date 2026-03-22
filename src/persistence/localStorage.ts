@@ -30,7 +30,7 @@ export const localStorageAdapter: PersistenceAdapter = {
   loadActiveSession: () => safeGet<Session>(KEYS.SESSION),
   saveActiveSession: (session) => {
     if (session === null) {
-      localStorage.removeItem(KEYS.SESSION)
+      try { localStorage.removeItem(KEYS.SESSION) } catch { /* unavailable */ }
     } else {
       safeSave(KEYS.SESSION, session)
     }
