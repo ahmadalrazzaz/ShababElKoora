@@ -47,7 +47,7 @@ export function getSyncPin() {
 // ── Session sync ─────────────────────────────────────────────────────────────
 
 export function syncUpsertSession(session: Session) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase
     .from('sessions')
     .upsert({ id: session.id, pin: activePin, data: session, updated_at: new Date().toISOString() })
@@ -55,14 +55,14 @@ export function syncUpsertSession(session: Session) {
 }
 
 export function syncDeleteSession(id: string) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase.from('sessions').delete().eq('id', id).eq('pin', activePin).then()
 }
 
 // ── History sync ─────────────────────────────────────────────────────────────
 
 export function syncUpsertHistoryEntry(entry: HistoryEntry) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase
     .from('history_entries')
     .upsert({ id: entry.id, pin: activePin, data: entry, updated_at: new Date().toISOString() })
@@ -70,14 +70,14 @@ export function syncUpsertHistoryEntry(entry: HistoryEntry) {
 }
 
 export function syncDeleteHistoryEntry(id: string) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase.from('history_entries').delete().eq('id', id).eq('pin', activePin).then()
 }
 
 // ── Player sync ───────────────────────────────────────────────────────────────
 
 export function syncUpsertPlayer(profile: PlayerProfile) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase
     .from('player_profiles')
     .upsert({ id: profile.id, pin: activePin, data: profile, updated_at: new Date().toISOString() })
@@ -85,7 +85,7 @@ export function syncUpsertPlayer(profile: PlayerProfile) {
 }
 
 export function syncDeletePlayer(id: string) {
-  if (!activePin) return
+  if (!supabase || !activePin) return
   supabase.from('player_profiles').delete().eq('id', id).eq('pin', activePin).then()
 }
 
@@ -98,6 +98,7 @@ export interface PulledData {
 }
 
 export async function pullAll(pin: string): Promise<PulledData> {
+  if (!supabase) throw new Error('Supabase not configured')
   const [sessionsRes, historyRes, playersRes] = await Promise.all([
     supabase.from('sessions').select('data').eq('pin', pin),
     supabase.from('history_entries').select('data').eq('pin', pin),
@@ -122,6 +123,7 @@ export interface RealtimeCallbacks {
 }
 
 export function startRealtimeSync(pin: string, callbacks: RealtimeCallbacks): () => void {
+  if (!supabase) return () => {}
   const channel = supabase
     .channel(`pin-${pin}`)
     .on(
@@ -159,10 +161,11 @@ export function startRealtimeSync(pin: string, callbacks: RealtimeCallbacks): ()
     )
     .subscribe()
 
-  return () => { supabase.removeChannel(channel) }
+  return () => { supabase!.removeChannel(channel) }
 }
 
 export async function pushAll(pin: string, data: PulledData) {
+  if (!supabase) throw new Error('Supabase not configured')
   const ops = []
   if (data.sessions.length > 0) {
     ops.push(
