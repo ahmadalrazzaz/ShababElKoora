@@ -25,6 +25,7 @@ function makeMatch(
     status,
     durationMinutes: 10,
     elapsedSeconds: 600,
+    timerStartedAt: null,
     goals: [],
   }
 }

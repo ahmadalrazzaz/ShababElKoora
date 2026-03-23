@@ -24,3 +24,13 @@
 html, body, #root {
   height: 100%;
 }
+
+@keyframes score-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.animate-score-pop {
+  animation: score-pop 0.3s ease-out;
+}

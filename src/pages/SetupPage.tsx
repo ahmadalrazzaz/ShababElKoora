@@ -1,14 +1,17 @@
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSessionStore } from '../store/sessionStore'
+import { usePlayerStore } from '../store/playerStore'
 import { generateId } from '../utils/id'
 import Button from '../components/Button'
 import PlayerChip from '../components/PlayerChip'
+import PlayerAvatar from '../components/PlayerAvatar'
 import type { Player } from '../types'
 
 export default function SetupPage() {
   const navigate = useNavigate()
   const { createSession } = useSessionStore()
+  const { profiles } = usePlayerStore()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [players, setPlayers] = useState<Player[]>([])
@@ -91,6 +94,28 @@ export default function SetupPage() {
             {players.map(p => (
               <PlayerChip key={p.id} name={p.name} onRemove={() => removePlayer(p.id)} />
             ))}
+          </div>
+        )}
+        {profiles.length > 0 && (
+          <div>
+            <p className="text-sm text-muted mb-2">Quick-add from roster:</p>
+            <div className="flex flex-wrap gap-2">
+              {profiles
+                .filter(profile => !players.some(p => p.id === profile.id))
+                .map(profile => (
+                  <button
+                    key={profile.id}
+                    onClick={() => setPlayers(prev => [...prev, { id: profile.id, name: profile.name }])}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium
+                               bg-surface border border-border text-text-primary hover:border-primary
+                               transition-colors select-none min-h-[36px]"
+                  >
+                    <PlayerAvatar name={profile.name} photo={profile.photo} size={20} />
+                    {profile.name}
+                  </button>
+                ))
+              }
+            </div>
           </div>
         )}
         <p className="text-muted text-sm">{players.length} player{players.length !== 1 ? 's' : ''} added</p>

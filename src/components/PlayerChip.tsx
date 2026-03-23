@@ -1,16 +1,19 @@
+import PlayerAvatar from './PlayerAvatar'
+
 interface PlayerChipProps {
   name: string
+  photo?: string
   selected?: boolean
   onRemove?: () => void
   onClick?: () => void
 }
 
-export default function PlayerChip({ name, selected, onRemove, onClick }: PlayerChipProps) {
+export default function PlayerChip({ name, photo, selected, onRemove, onClick }: PlayerChipProps) {
   return (
     <span
       onClick={onClick}
       className={[
-        'inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium',
+        'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium',
         'border transition-colors select-none',
         onClick ? 'cursor-pointer' : '',
         selected
@@ -18,6 +21,9 @@ export default function PlayerChip({ name, selected, onRemove, onClick }: Player
           : 'bg-surface border-border text-text-primary',
       ].join(' ')}
     >
+      {photo && (
+        <PlayerAvatar name={name} photo={photo} size={20} />
+      )}
       {name}
       {onRemove && (
         <button

@@ -7,7 +7,7 @@ import MatchCard from '../components/MatchCard'
 export default function HistoryDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { entries } = useHistoryStore()
+  const { entries, deleteEntry } = useHistoryStore()
   const entry = entries.find(e => e.id === id)
 
   if (!entry) {
@@ -20,14 +20,23 @@ export default function HistoryDetailPage() {
   return (
     <div className="py-4 flex flex-col gap-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold">
-          {format(parseISO(entry.date), 'MMMM d, yyyy')}
-        </h2>
-        <p className="text-muted text-sm mt-1">
-          {entry.playerCount} players · {entry.teamCount} teams ·{' '}
-          {snapshot.matches.length} matches
-        </p>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-bold">
+            {format(parseISO(entry.date), 'MMMM d, yyyy')}
+          </h2>
+          <p className="text-muted text-sm mt-1">
+            {entry.playerCount} players · {entry.teamCount} teams ·{' '}
+            {snapshot.matches.length} matches
+          </p>
+        </div>
+        <button
+          onClick={() => { deleteEntry(entry.id); navigate('/history') }}
+          className="text-muted hover:text-danger transition-colors p-1 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center text-xl"
+          aria-label="Delete session"
+        >
+          ×
+        </button>
       </div>
 
       {/* Standings */}

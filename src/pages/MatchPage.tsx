@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useSessionStore } from '../store/sessionStore'
+import { useSessionStore, getCurrentSession } from '../store/sessionStore'
 import TimerDisplay from '../components/TimerDisplay'
 import ScoreControl from '../components/ScoreControl'
 import BottomSheet from '../components/BottomSheet'
@@ -11,8 +11,8 @@ import PlayerChip from '../components/PlayerChip'
 export default function MatchPage() {
   const { matchId } = useParams<{ matchId: string }>()
   const navigate = useNavigate()
+  const session = useSessionStore(getCurrentSession)
   const {
-    session,
     timerStatus,
     timerStartedAt,
     pauseTimer,
@@ -29,6 +29,7 @@ export default function MatchPage() {
   const [scorerId, setScorerId] = useState<string | undefined>()
   const [assisterId, setAssisterId] = useState<string | undefined>()
   const overtimeFiredRef = useRef(false)
+  const [showEndConfirm, setShowEndConfirm] = useState(false)
 
   useEffect(() => {
     if (!match) return
@@ -132,17 +133,16 @@ export default function MatchPage() {
           status={timerStatus}
         />
         <div className="flex gap-3">
-          {isIdle && (
-            <Button onClick={resumeTimer} size="lg">Start</Button>
+          {(isIdle || isPaused) && (
+            <Button onClick={resumeTimer} size="lg">
+              {liveElapsed === 0 ? 'Start Match' : 'Resume'}
+            </Button>
           )}
           {isRunning && (
             <Button onClick={pauseTimer} variant="secondary" size="lg">Pause</Button>
           )}
-          {isPaused && (
-            <Button onClick={resumeTimer} size="lg">Resume</Button>
-          )}
           <Button
-            onClick={handleEndMatch}
+            onClick={() => setShowEndConfirm(true)}
             variant="danger"
             size="lg"
           >
@@ -167,6 +167,25 @@ export default function MatchPage() {
           })}
         </div>
       )}
+
+      {/* End match confirmation */}
+      <BottomSheet
+        open={showEndConfirm}
+        onClose={() => setShowEndConfirm(false)}
+        title="End Match?"
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted text-center">
+            Are you sure you want to end this match?
+          </p>
+          <Button fullWidth variant="danger" onClick={handleEndMatch}>
+            Yes, End Match
+          </Button>
+          <Button fullWidth variant="ghost" onClick={() => setShowEndConfirm(false)}>
+            Cancel
+          </Button>
+        </div>
+      </BottomSheet>
 
       {/* Goal attribution sheet */}
       <BottomSheet

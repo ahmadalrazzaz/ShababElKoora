@@ -1,9 +1,11 @@
 import type { PersistenceAdapter } from './adapter'
-import type { Session, HistoryEntry } from '../types'
+import type { Session, HistoryEntry, PlayerProfile } from '../types'
 
 const KEYS = {
   HISTORY: 'sek_history',
-  SESSION: 'sek_session',
+  SESSION: 'sek_session',      // legacy — for migration only
+  SESSIONS: 'sek_sessions',   // NEW
+  PLAYERS: 'sek_players',     // NEW
   THEME: 'sek_theme',
 } as const
 
@@ -37,4 +39,22 @@ export const localStorageAdapter: PersistenceAdapter = {
   },
   loadTheme: () => safeGet<'dark' | 'light'>(KEYS.THEME) ?? 'dark',
   saveTheme: (theme) => safeSave(KEYS.THEME, theme),
+  loadSessions: (): Session[] => {
+    // Migration: convert old single-session key to array
+    const legacy = safeGet<Session>(KEYS.SESSION)
+    if (legacy) {
+      const migrated: Session = {
+        ...legacy,
+        name: legacy.date,
+        status: 'active',
+      }
+      safeSave(KEYS.SESSIONS, [migrated])
+      try { localStorage.removeItem(KEYS.SESSION) } catch { /* unavailable */ }
+      return [migrated]
+    }
+    return safeGet<Session[]>(KEYS.SESSIONS) ?? []
+  },
+  saveSessions: (sessions) => safeSave(KEYS.SESSIONS, sessions),
+  loadPlayerProfiles: () => safeGet<PlayerProfile[]>(KEYS.PLAYERS) ?? [],
+  savePlayerProfiles: (profiles) => safeSave(KEYS.PLAYERS, profiles),
 }

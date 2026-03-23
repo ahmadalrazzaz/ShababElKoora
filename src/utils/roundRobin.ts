@@ -55,6 +55,7 @@ export function generateMatches(
     status: 'pending' as const,
     durationMinutes: minutesPerMatch,
     elapsedSeconds: 0,
+    timerStartedAt: null,
     goals: [],
   }))
 }

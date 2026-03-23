@@ -19,7 +19,8 @@ export default function ScoreControl({
         {teamName}
       </span>
       <span
-        className="text-7xl font-bold tabular-nums leading-none"
+        key={score}
+        className="text-7xl font-bold tabular-nums leading-none animate-score-pop"
         aria-live="polite"
         aria-label={`${teamName} score: ${score}`}
       >

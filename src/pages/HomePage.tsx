@@ -1,13 +1,25 @@
+// src/pages/HomePage.tsx
 import { useNavigate } from 'react-router-dom'
 import { useSessionStore } from '../store/sessionStore'
+import { useToastStore } from '../store/toastStore'
 import Button from '../components/Button'
+import SessionCard from '../components/SessionCard'
+import SwipeToDelete from '../components/SwipeToDelete'
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { session, activeMatchId } = useSessionStore()
+  const { sessions, selectSession, renameSession, deleteSession, restoreSession } = useSessionStore()
+  const showToast = useToastStore(s => s.show)
 
-  const completedCount = session?.matches.filter(m => m.status === 'completed').length ?? 0
-  const totalCount = session?.matches.length ?? 0
+  function handleSelect(sessionId: string) {
+    selectSession(sessionId)
+    const session = sessions.find(s => s.id === sessionId)!
+    if (session.matches.length > 0) {
+      navigate('/session/schedule')
+    } else {
+      navigate('/session/teams')
+    }
+  }
 
   return (
     <div className="py-6 flex flex-col gap-6">
@@ -20,51 +32,34 @@ export default function HomePage() {
         <p className="text-muted text-sm mt-1">Weekly match manager</p>
       </div>
 
-      {/* Active session card */}
-      {session && (
-        <div className="bg-surface border border-primary/40 rounded-2xl p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Session in Progress</h2>
-            <span className="text-xs text-muted">{session.date}</span>
-          </div>
-          <div className="text-sm text-muted">
-            {session.players.length} players · {session.teamCount} teams ·{' '}
-            {completedCount}/{totalCount} matches done
-          </div>
-          <div className="flex gap-2">
-            <Button
-              fullWidth
-              onClick={() => navigate('/session/schedule')}
+      {/* Session list */}
+      {sessions.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h2 className="font-semibold text-sm text-muted uppercase tracking-wide">Active Sessions</h2>
+          {sessions.map(session => (
+            <SwipeToDelete
+              key={session.id}
+              onDelete={() => {
+                deleteSession(session.id)
+                showToast('Session deleted', () => restoreSession(session))
+              }}
             >
-              Continue Session
-            </Button>
-            {activeMatchId && (
-              <Button
-                variant="secondary"
-                onClick={() => navigate(`/session/match/${activeMatchId}`)}
-              >
-                Live Match
-              </Button>
-            )}
-          </div>
+              <SessionCard
+                session={session}
+                onSelect={() => handleSelect(session.id)}
+                onRename={(name) => renameSession(session.id, name)}
+              />
+            </SwipeToDelete>
+          ))}
         </div>
       )}
 
       {/* Start new session */}
-      <Button
-        fullWidth
-        size="lg"
-        variant={session ? 'secondary' : 'primary'}
-        onClick={() => navigate('/session/setup')}
-      >
-        {session ? 'Start New Session' : 'Start Session'}
+      <Button fullWidth size="lg" onClick={() => navigate('/session/setup')}>
+        Start New Session
       </Button>
 
-      <Button
-        fullWidth
-        variant="ghost"
-        onClick={() => navigate('/history')}
-      >
+      <Button fullWidth variant="ghost" onClick={() => navigate('/history')}>
         View History
       </Button>
     </div>

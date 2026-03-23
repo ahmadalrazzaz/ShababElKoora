@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { useSessionStore } from '../store/sessionStore'
+import { useSessionStore, getCurrentSession } from '../store/sessionStore'
 import StandingsTable from '../components/StandingsTable'
 
 export default function StandingsPage() {
   const navigate = useNavigate()
-  const { session } = useSessionStore()
+  const session = useSessionStore(getCurrentSession)
 
   if (!session) {
     navigate('/')
